@@ -1,10 +1,10 @@
-"""Generate seamless paper-texture tiles in the invitation's paper colour (#faf9f7).
+"""Generate the seamless cold-press paper tile in the invitation's paper colour (#faf9f7).
 
-Run: python3 tools/make_papers.py   -> writes assets/paper/<name>.jpg
+Run: python3 tools/make_papers.py   -> writes assets/paper/coldpress.jpg
 All noise is built in the frequency domain so every tile wraps perfectly.
 """
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 from pathlib import Path
 
 BASE = np.array([250, 249, 247], dtype=np.float32)   # #faf9f7
@@ -24,27 +24,6 @@ def band(n, lo, hi, aniso=(1.0, 1.0)):
     mask[0, 0] = 0
     out = np.real(np.fft.ifft2(f * mask))
     return out / out.std()
-
-
-def fibers(n, count, length, width, seed):
-    """Short curved fibres drawn with wraparound. Returns -1..1 map (light and dark fibres)."""
-    r = np.random.default_rng(seed)
-    img = Image.new("F", (n, n), 0.0)
-    d = ImageDraw.Draw(img)
-    for _ in range(count):
-        x, y = r.uniform(0, n, 2)
-        ang = r.uniform(0, np.pi)
-        L = r.uniform(*length)
-        curve = r.uniform(-0.6, 0.6)
-        val = r.choice([-1.0, 1.0]) * r.uniform(0.4, 1.0)
-        pts = []
-        for t in np.linspace(0, 1, 12):
-            a = ang + curve * t
-            pts.append((x + np.cos(a) * L * t, y + np.sin(a) * L * t))
-        for ox in (-n, 0, n):
-            for oy in (-n, 0, n):
-                d.line([(px + ox, py + oy) for px, py in pts], fill=val, width=width)
-    return blur(np.asarray(img, dtype=np.float32), 0.6)
 
 
 def blur(a, sigma):
@@ -74,31 +53,8 @@ def save(name, lum):
     print(f"{name:10s} mean={rgb.reshape(-1,3).mean(0).round(1)}  {(OUT / f'{name}.jpg').stat().st_size // 1024} KB")
 
 
-grain = band(N, 150, 380)
-
-# 1. Fine grain: close to what the invitation uses
-save("grain", grain * 2.2)
-
-# 2. Cotton rag: soft cloudy formation, fine tooth, scattered fibres
-save("cotton", band(N, 2, 10) * 2.6 + band(N, 12, 40) * 1.3 + grain * 1.6 + fibers(N, 260, (8, 26), 1, 1) * 3.0)
-
-# 3. Laid paper: fine horizontal laid lines + faint vertical chain lines every ~1 inch
-y = np.arange(N)[:, None]
-x = np.arange(N)[None, :]
-wob = band(N, 3, 8) * 0.8
-laid = np.sin(2 * np.pi * (y + wob) / (N / 256)) * (0.8 + 0.3 * band(N, 4, 16))
-chain = np.exp(-(((x + wob * 2) % (N / 8)) - N / 16) ** 2 / (2 * 2.5**2))
-save("laid", laid * 1.4 - chain * 3.2 + band(N, 2, 8) * 1.6 + grain * 1.3)
-
-# 4. Linen: woven crosshatch with irregular threads
-tx = np.sin(2 * np.pi * x / (N / 192) + band(N, 20, 60, (0.15, 1)) * 0.9)
-ty = np.sin(2 * np.pi * y / (N / 192) + band(N, 20, 60, (1, 0.15)) * 0.9)
-slub = band(N, 6, 30, (0.05, 1)) * 0.6 + band(N, 6, 30, (1, 0.05)) * 0.6
-save("linen", (tx * (1 + 0.5 * band(N, 4, 12)) + ty) * 1.25 + slub * 1.6 + grain * 1.0)
-
-# 5. Cold-press watercolour paper: embossed tooth under a raking light
+# Cold-press watercolour paper: small embossed tooth under a raking light.
+# High-passed so only the fine texture remains (no large shadowy patches).
 h = band(N, 35, 90) + 0.5 * band(N, 90, 200)
-save("coldpress", emboss(h) * 3.0 + band(N, 2, 8) * 1.2)
-
-# 6. Vellum: barely-there mottling, smooth surface
-save("vellum", band(N, 1.5, 6) * 2.0 + band(N, 8, 24) * 0.8 + grain * 0.7)
+tooth = emboss(h) * 3.0
+save("coldpress", tooth - blur(tooth, 10))
