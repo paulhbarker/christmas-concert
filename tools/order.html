@@ -3,19 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Order · Christmas Recital</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<title>Running Order · Christmas Piano Concert</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
 <style>
   :root {
-    --paper: #fbf8f2;
-    --ink: #1f1c18;
-    --muted: #7a7166;
-    --rule: #d9d1c4;
-    --accent: #7a1f24;      /* deep cranberry */
+    /* palette lifted from the invitation */
+    --paper: #faf9f7;
+    --ink: #38322f;
+    --muted: #6f6764;
+    --rule: #b9b2ad;
+    --accent: #ad1622;      /* invitation red */
     --gold: #a8874a;
-    --bg: #efeae1;
+    --bg: #eeebe6;
     --serif: "Cormorant Garamond", Garamond, "Times New Roman", serif;
     --script: "Pinyon Script", cursive;
   }
@@ -84,9 +83,13 @@
     box-shadow: 0 1px 0 var(--rule), 0 20px 40px -20px rgba(31,28,24,.25);
     position: sticky; top: 1.5rem;
   }
-  .sheet .script { font-family: var(--script); font-size: 3.4rem; line-height: 1; margin: 0 0 .25rem; font-weight: 400; }
-  .sheet .sub { letter-spacing: .35em; text-transform: uppercase; font-size: .78rem; color: var(--muted); }
-  .sheet .orn { color: var(--gold); margin: 1.25rem auto 1.75rem; font-size: .9rem; letter-spacing: .6em; }
+  .sheet .eyebrow { position: absolute; left: 37.5%; top: -.45rem; white-space: nowrap; font-family: var(--serif); letter-spacing: .5em; text-transform: uppercase; font-size: .72rem; color: var(--muted); font-weight: 600; line-height: 1; }
+  .sheet .script { position: relative; display: inline-block; padding: 0 .5rem; font-family: var(--script); font-size: 4.6rem; line-height: 1; margin: 1.25rem 0 0; font-weight: 400; color: var(--accent); }
+  .sheet .sub { margin-top: -.6rem; }
+  .sheet .sub { letter-spacing: .42em; text-transform: uppercase; font-size: .95rem; font-weight: 500; margin-right: -.42em; }
+  .orn { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 1.5rem auto 2rem; }
+  .orn::before, .orn::after { content: ""; width: 5rem; height: 1px; background: var(--rule); }
+  .orn svg { width: 1.6rem; height: auto; }
   .piece { margin: 0 0 1.35rem; }
   .piece .t { letter-spacing: .28em; text-transform: uppercase; font-size: .95rem; font-weight: 500; }
   .piece .a { font-style: italic; color: #4a443c; font-size: 1rem; margin-top: .1rem; }
@@ -103,7 +106,7 @@
 </head>
 <body>
 <header class="top">
-  <h1>Running Order <span>Christmas Piano Recital</span></h1>
+  <h1>Running Order <span>Christmas Piano Concert</span></h1>
   <div class="actions">
     <button class="quiet" id="addBreak" title="Add an intermission / interlude marker">+ Interlude</button>
     <button class="quiet" id="reset">Reset</button>
@@ -120,14 +123,27 @@
   </section>
 
   <aside class="sheet" aria-label="Program preview">
-    <p class="script">Program</p>
-    <div class="sub">A Christmas Piano Recital</div>
-    <div class="orn">✦ ✦ ✦</div>
+    <p class="script">Christmas<span class="eyebrow">A Private</span></p>
+    <div class="sub">Piano Concert</div>
+    <div class="orn" aria-hidden="true"><svg viewBox="0 0 40 26"><use href="#bow"/></svg></div>
     <div id="preview"></div>
   </aside>
 </main>
 
 <div class="toast" id="toast"></div>
+
+<!-- bow ornament from the invitation -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="bow" viewBox="0 0 40 26">
+    <g fill="none" stroke="#ad1622" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M20 9 C15 1 4 0 4.5 7 C5 13 15 12 20 9Z"/>
+      <path d="M20 9 C25 1 36 0 35.5 7 C35 13 25 12 20 9Z"/>
+      <path d="M18.5 10.5 C16 15 13 20 10 24.5 L13.5 23.5 L14.5 25.5 C17 20 19 15 20 11"/>
+      <path d="M21.5 10.5 C24 15 27 20 30 24.5 L26.5 23.5 L25.5 25.5 C23 20 21 15 20 11"/>
+    </g>
+    <ellipse cx="20" cy="9.5" rx="2.4" ry="2" fill="#ad1622"/>
+  </symbol>
+</svg>
 
 <script>
 const PERFORMERS = {
@@ -150,7 +166,7 @@ const PIECES = [
   { id: "alliwant",  title: "All I Want for Christmas Is You",    arranger: "arr. Rousseau",               performer: "duet" },
 ];
 
-const STORE = "recital-order-v1";
+const STORE = "concert-order-v1";
 const byId = Object.fromEntries(PIECES.map(p => [p.id, p]));
 let order = load();
 
@@ -278,7 +294,7 @@ list.addEventListener("click", e => {
 function exportJSON() {
   let n = 0;
   return JSON.stringify({
-    title: "A Christmas Piano Recital",
+    title: "A Private Christmas Piano Concert",
     program: order.map(x => {
       if (x.type === "break") return { type: "break", title: x.title };
       const p = byId[x.id];

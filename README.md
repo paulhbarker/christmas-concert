@@ -1,6 +1,6 @@
-# Christmas Piano Recital — Program
+# Christmas Piano Concert — Program
 
-Program website for our private Christmas piano recital, hosted on GitHub Pages
+Program website for our private Christmas piano concert, hosted on GitHub Pages
 (reached via a printed QR code).
 
 ## Tools
@@ -11,3 +11,8 @@ Program website for our private Christmas piano recital, hosted on GitHub Pages
 
 Open locally: `python3 -m http.server 8766` then visit http://localhost:8766/tools/order.html
 (or just open the file directly in a browser).
+
+## Assets
+
+`assets/` holds the fonts (Cormorant Garamond, Pinyon Script) and watercolor art copied from the
+invitation (`~/christmas-invite/4-watercolor.html`) so the program matches it.
