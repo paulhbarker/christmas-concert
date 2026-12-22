@@ -39,6 +39,26 @@
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .5;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .45 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   }
+  /* paper texture options (tiles from tools/make_papers.py); ?paper=<name> to preview */
+  html[data-paper] body::before { display: none; }
+  html[data-paper] { background: var(--paper) var(--tile) 0 0 / 384px 384px repeat; }
+  html[data-paper="grain"]     { --tile: url(assets/paper/grain.jpg); }
+  html[data-paper="cotton"]    { --tile: url(assets/paper/cotton.jpg); }
+  html[data-paper="laid"]      { --tile: url(assets/paper/laid.jpg); }
+  html[data-paper="linen"]     { --tile: url(assets/paper/linen.jpg); }
+  html[data-paper="coldpress"] { --tile: url(assets/paper/coldpress.jpg); }
+  html[data-paper="vellum"]    { --tile: url(assets/paper/vellum.jpg); }
+  html[data-paper="flat"]      { --tile: none; }
+
+  .picker {
+    position: fixed; left: 50%; bottom: max(.75rem, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; gap: .25rem; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 1rem);
+    background: rgba(56,50,47,.92); padding: .35rem; border-radius: 1.4rem; z-index: 5;
+    font: 600 .7rem/1 var(--serif); letter-spacing: .12em; text-transform: uppercase;
+  }
+  .picker button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: #faf9f7; background: none; border: 0; padding: .55rem .7rem; border-radius: 999px; cursor: pointer; }
+  .picker button[aria-pressed="true"] { background: #faf9f7; color: var(--ink); }
+
   main { max-width: 32rem; margin: 0 auto; }
 
   /* ---- title lockup (mirrors the invitation) ---- */
@@ -122,6 +142,24 @@
 </svg>
 
 <script>
+  // ---- paper preview switcher (only when ?paper=... is in the URL) ----
+  const PAPERS = ["svg", "grain", "cotton", "laid", "linen", "coldpress", "vellum", "flat"];
+  const params = new URLSearchParams(location.search);
+  if (params.has("paper")) {
+    const set = name => {
+      if (name === "svg") delete document.documentElement.dataset.paper;
+      else document.documentElement.dataset.paper = name;
+      params.set("paper", name); history.replaceState(null, "", "?" + params);
+      picker.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === name));
+    };
+    const picker = document.createElement("nav");
+    picker.className = "picker";
+    picker.innerHTML = PAPERS.map(p => `<button data-p="${p}">${p === "svg" ? "current" : p}</button>`).join("");
+    picker.onclick = e => e.target.dataset.p && set(e.target.dataset.p);
+    document.body.append(picker);
+    set(PAPERS.includes(params.get("paper")) ? params.get("paper") : "svg");
+  }
+
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
   const show = () => document.documentElement.classList.add("ready");
 
