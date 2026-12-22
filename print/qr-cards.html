@@ -13,10 +13,12 @@
 
   .sheet { position: relative; width: 8.5in; height: 11in; display: grid; grid-template: repeat(2, 5.5in) / repeat(2, 4.25in); }
 
-  /* cut guides: hairline dashes through the middle + ticks in the margins */
-  .cut { position: absolute; background: none; pointer-events: none; }
-  .cut.v { left: 4.25in; top: 0; bottom: 0; border-left: .35pt dashed #000; }
-  .cut.h { top: 5.5in; left: 0; right: 0; border-top: .35pt dashed #000; }
+  /* crop marks: short ticks at the page edges only (inset past typical printer margins) */
+  .mark { position: absolute; border: 0 solid #000; }
+  .mark.top, .mark.bottom { left: 4.25in; width: 0; height: .3in; border-left-width: .5pt; }
+  .mark.top { top: .15in; } .mark.bottom { bottom: .15in; }
+  .mark.left, .mark.right { top: 5.5in; height: 0; width: .3in; border-top-width: .5pt; }
+  .mark.left { left: .15in; } .mark.right { right: .15in; }
 
   .card {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -27,10 +29,6 @@
   .script {
     position: relative; display: inline-block; padding: 0 .1in;
     font-family: "Pinyon Script", cursive; font-weight: 400; font-size: 50pt; line-height: 1;
-  }
-  .eyebrow {
-    position: absolute; left: 37.5%; top: -.05em; white-space: nowrap;
-    font-family: "Marcellus SC", serif; font-size: 6.5pt; letter-spacing: .5em; line-height: 1;
   }
   .concert {
     font-family: "Marcellus SC", serif; font-size: 10pt;
@@ -51,8 +49,8 @@
 </head>
 <body>
 <div class="sheet" id="sheet">
-  <div class="cut v"></div>
-  <div class="cut h"></div>
+  <div class="mark top"></div><div class="mark bottom"></div>
+  <div class="mark left"></div><div class="mark right"></div>
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -70,7 +68,7 @@
 <script>
   const card = `
     <section class="card">
-      <h1 class="script">Christmas<span class="eyebrow">A PRIVATE</span></h1>
+      <h1 class="script">Christmas</h1>
       <p class="concert">PIANO CONCERT</p>
       <div class="orn"><svg viewBox="0 0 40 26"><use href="#bow"/></svg></div>
       <img class="qr" src="../qr/program-qr-black.svg" alt="QR code">
