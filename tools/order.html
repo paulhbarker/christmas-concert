@@ -81,12 +81,12 @@
   .sheet {
     background: var(--paper); padding: 3rem 2.5rem 3.5rem; text-align: center;
     box-shadow: 0 1px 0 var(--rule), 0 20px 40px -20px rgba(31,28,24,.25);
+    position: sticky; top: 1.5rem;
   }
   .sheet .eyebrow { position: absolute; left: 37.5%; top: -.45rem; white-space: nowrap; font-family: var(--serif); letter-spacing: .5em; text-transform: uppercase; font-size: .72rem; color: var(--muted); font-weight: 600; line-height: 1; }
   .sheet .script { position: relative; display: inline-block; padding: 0 .5rem; font-family: var(--script); font-size: 4.6rem; line-height: 1; margin: 1.25rem 0 0; font-weight: 400; color: var(--accent); }
   .sheet .sub { margin-top: -.6rem; }
   .sheet .sub { letter-spacing: .42em; text-transform: uppercase; font-size: .95rem; font-weight: 500; margin-right: -.42em; }
-  .sheet .art { display: block; width: 68%; height: auto; margin: 1.75rem auto 0; }
   .orn { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 1.5rem auto 2rem; }
   .orn::before, .orn::after { content: ""; width: 5rem; height: 1px; background: var(--rule); }
   .orn svg { width: 1.6rem; height: auto; }
@@ -125,7 +125,6 @@
   <aside class="sheet" aria-label="Program preview">
     <p class="script">Christmas<span class="eyebrow">A Private</span></p>
     <div class="sub">Piano Concert</div>
-    <img class="art" src="../assets/art/tree-piano.png" alt="Watercolor of a grand piano beside a decorated Christmas tree">
     <div class="orn" aria-hidden="true"><svg viewBox="0 0 40 26"><use href="#bow"/></svg></div>
     <div id="preview"></div>
   </aside>
