@@ -3,6 +3,11 @@
 Program website for our private Christmas piano concert, hosted on GitHub Pages
 (reached via a printed QR code).
 
+## Program page
+
+- `index.html` — the public program (mobile-first; what the QR code points to).
+- `program.json` — running order. Re-export from the tool below and replace this file to change the order.
+
 ## Tools
 
 - `tools/order.html` — drag-and-drop running-order planner with a live program preview.
