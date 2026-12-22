@@ -14,5 +14,5 @@ Open locally: `python3 -m http.server 8766` then visit http://localhost:8766/too
 
 ## Assets
 
-`assets/` holds the fonts (Cormorant Garamond, Pinyon Script) and watercolor art copied from the
+`assets/` holds the fonts (Cormorant Garamond, Pinyon Script) copied from the
 invitation (`~/christmas-invite/4-watercolor.html`) so the program matches it.
