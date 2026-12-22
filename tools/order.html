@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running Order · Christmas Recital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbf8f2;
+    --ink: #1f1c18;
+    --muted: #7a7166;
+    --rule: #d9d1c4;
+    --accent: #7a1f24;      /* deep cranberry */
+    --gold: #a8874a;
+    --bg: #efeae1;
+    --serif: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+    --script: "Pinyon Script", cursive;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 18px;
+    -webkit-font-smoothing: antialiased;
+  }
+  header.top {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    padding: 1.5rem 2rem 1rem; border-bottom: 1px solid var(--rule); flex-wrap: wrap;
+  }
+  header.top h1 { margin: 0; font-weight: 500; font-size: 1.1rem; letter-spacing: .3em; text-transform: uppercase; }
+  header.top h1 span { color: var(--muted); letter-spacing: .15em; font-style: italic; text-transform: none; font-weight: 400; margin-left: .5rem; }
+  .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: .85rem; letter-spacing: .18em; text-transform: uppercase;
+    background: transparent; color: var(--ink); border: 1px solid var(--ink);
+    padding: .45rem .9rem; cursor: pointer;
+  }
+  button:hover { background: var(--ink); color: var(--paper); }
+  button.quiet { border-color: var(--rule); color: var(--muted); }
+  button.quiet:hover { background: var(--rule); color: var(--ink); }
+
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 520px); gap: 2.5rem; padding: 2rem; align-items: start; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  /* ---- editor list ---- */
+  .panel-title { font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin: 0 0 .75rem; display:flex; justify-content:space-between; }
+  ol.order { list-style: none; margin: 0; padding: 0; }
+  .item {
+    display: grid; grid-template-columns: 1.5rem 2rem 1fr auto auto; align-items: center; gap: .75rem;
+    background: var(--paper); border: 1px solid var(--rule); padding: .6rem .9rem; margin-bottom: .5rem;
+    cursor: grab; user-select: none; touch-action: none;
+    transition: box-shadow .15s, transform .15s;
+  }
+  .item:hover { border-color: #c4b9a7; }
+  .item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .item.dragging {
+    position: fixed; z-index: 10; pointer-events: none; cursor: grabbing;
+    box-shadow: 0 12px 30px rgba(31,28,24,.18); transform: rotate(-.6deg) scale(1.01);
+  }
+  .placeholder { border: 1px dashed var(--gold); background: rgba(168,135,74,.08); margin-bottom: .5rem; }
+  .grip { color: #b5ab9c; font-size: 1.1rem; line-height: 1; text-align: center; }
+  .num { font-variant-numeric: oldstyle-nums; color: var(--gold); font-size: 1.25rem; text-align: right; }
+  .meta .t { font-weight: 600; font-size: 1.08rem; line-height: 1.2; }
+  .meta .a { color: var(--muted); font-style: italic; font-size: .95rem; }
+  .chip { font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; padding: .2rem .55rem; border: 1px solid; white-space: nowrap; }
+  .chip.paul   { color: #2f4a3a; border-color: #9fb3a5; background: #eef3ef; }
+  .chip.haylee { color: #7a1f24; border-color: #d4a9ab; background: #f7eced; }
+  .chip.duet   { color: #6b5426; border-color: #d3c095; background: #f6f0e1; }
+  .chip.break  { color: var(--muted); border-color: var(--rule); }
+  .x { border: 0; padding: .2rem .4rem; color: #b5ab9c; font-size: 1rem; letter-spacing: 0; }
+  .x:hover { background: transparent; color: var(--accent); }
+  .item:not(.removable) .x { visibility: hidden; }
+  .stats { margin-top: 1rem; color: var(--muted); font-style: italic; font-size: .95rem; }
+  .hint { color: var(--muted); font-size: .9rem; font-style: italic; letter-spacing: 0; text-transform: none; }
+
+  /* ---- program preview ---- */
+  .sheet {
+    background: var(--paper); padding: 3rem 2.5rem 3.5rem; text-align: center;
+    box-shadow: 0 1px 0 var(--rule), 0 20px 40px -20px rgba(31,28,24,.25);
+    position: sticky; top: 1.5rem;
+  }
+  .sheet .script { font-family: var(--script); font-size: 3.4rem; line-height: 1; margin: 0 0 .25rem; font-weight: 400; }
+  .sheet .sub { letter-spacing: .35em; text-transform: uppercase; font-size: .78rem; color: var(--muted); }
+  .sheet .orn { color: var(--gold); margin: 1.25rem auto 1.75rem; font-size: .9rem; letter-spacing: .6em; }
+  .piece { margin: 0 0 1.35rem; }
+  .piece .t { letter-spacing: .28em; text-transform: uppercase; font-size: .95rem; font-weight: 500; }
+  .piece .a { font-style: italic; color: #4a443c; font-size: 1rem; margin-top: .1rem; }
+  .piece .p { font-size: .95rem; color: var(--muted); }
+  .piece.break .t { font-family: var(--script); text-transform: none; letter-spacing: 0; font-size: 1.8rem; font-weight: 400; color: var(--accent); }
+
+  .toast {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(150%);
+    background: var(--ink); color: var(--paper); padding: .6rem 1.2rem; letter-spacing: .1em;
+    transition: transform .25s, opacity .25s; font-size: .95rem; opacity: 0; pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Running Order <span>Christmas Piano Recital</span></h1>
+  <div class="actions">
+    <button class="quiet" id="addBreak" title="Add an intermission / interlude marker">+ Interlude</button>
+    <button class="quiet" id="reset">Reset</button>
+    <button id="copy">Copy JSON</button>
+    <button id="download">Download program.json</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <p class="panel-title">Drag to reorder <span class="hint">or focus a row and use Alt + ↑ / ↓</span></p>
+    <ol class="order" id="list"></ol>
+    <p class="stats" id="stats"></p>
+  </section>
+
+  <aside class="sheet" aria-label="Program preview">
+    <p class="script">Program</p>
+    <div class="sub">A Christmas Piano Recital</div>
+    <div class="orn">✦ ✦ ✦</div>
+    <div id="preview"></div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PERFORMERS = {
+  paul:   { label: "Paul",   credit: "Paul Barker" },
+  haylee: { label: "Haylee", credit: "Haylee Barker" },
+  duet:   { label: "Duet",   credit: "Haylee & Paul Barker" },
+};
+
+// Source of truth for the pieces. Order here = default order.
+const PIECES = [
+  { id: "hark",      title: "Hark! The Herald Angels Sing",       arranger: "arr. Charles Szczepanek",     performer: "paul" },
+  { id: "ctih",      title: "Christmas Time Is Here",             arranger: "Vince Guaraldi",              performer: "paul" },
+  { id: "torch",     title: "Bring a Torch, Jeanette, Isabella",  arranger: "arr. Carloyne M. Taylor",     performer: "paul" },
+  { id: "angels",    title: "Angels We Have Heard on High",       arranger: "arr. Cindy Berry",            performer: "paul" },
+  { id: "ships",     title: "I Saw Three Ships",                  arranger: "arr. Jon Schmidt",            performer: "paul" },
+  { id: "silent",    title: "Silent Night",                       arranger: "arr. Carloyne M. Taylor",     performer: "haylee" },
+  { id: "whatchild", title: "What Child Is This",                 arranger: "arr. Nancy and Randall Faber", performer: "haylee" },
+  { id: "emmanuel",  title: "O Come, O Come, Emmanuel",           arranger: "arr. Phillip Keveren",        performer: "haylee" },
+  { id: "bells",     title: "Carol of the Bells Fantasy",         arranger: "arr. Robert D. Vandall",      performer: "duet" },
+  { id: "alliwant",  title: "All I Want for Christmas Is You",    arranger: "arr. Rousseau",               performer: "duet" },
+];
+
+const STORE = "recital-order-v1";
+const byId = Object.fromEntries(PIECES.map(p => [p.id, p]));
+let order = load();
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (Array.isArray(saved)) {
+      // keep saved order, drop unknown ids, append any new pieces
+      const items = saved.filter(x => x.type === "break" || byId[x.id]);
+      const seen = new Set(items.map(x => x.id));
+      PIECES.forEach(p => { if (!seen.has(p.id)) items.push({ id: p.id }); });
+      return items;
+    }
+  } catch {}
+  return PIECES.map(p => ({ id: p.id }));
+}
+function save() { localStorage.setItem(STORE, JSON.stringify(order)); }
+const resolve = x => x.type === "break" ? x : byId[x.id];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+const list = document.getElementById("list");
+const preview = document.getElementById("preview");
+
+function render() {
+  let n = 0;
+  list.innerHTML = order.map((x, i) => {
+    const p = resolve(x);
+    const isBreak = x.type === "break";
+    if (!isBreak) n++;
+    return `<li class="item ${isBreak ? "removable" : ""}" tabindex="0" data-i="${i}">
+      <span class="grip" aria-hidden="true">⋮⋮</span>
+      <span class="num">${isBreak ? "" : n}</span>
+      <span class="meta"><div class="t">${esc(p.title)}</div>${p.arranger ? `<div class="a">${esc(p.arranger)}</div>` : ""}</span>
+      <span class="chip ${isBreak ? "break" : p.performer}">${isBreak ? "Interlude" : PERFORMERS[p.performer].label}</span>
+      <button class="x" data-remove="${i}" aria-label="Remove">✕</button>
+    </li>`;
+  }).join("");
+
+  preview.innerHTML = order.map(x => {
+    const p = resolve(x);
+    if (x.type === "break") return `<div class="piece break"><div class="t">${esc(p.title)}</div></div>`;
+    return `<div class="piece">
+      <div class="t">${esc(p.title)}</div>
+      <div class="a">${esc(p.arranger)}</div>
+      <div class="p">performed by ${esc(PERFORMERS[p.performer].credit)}</div>
+    </div>`;
+  }).join("");
+
+  // stats: flag back-to-back runs by the same performer
+  const perf = order.filter(x => x.type !== "break").map(x => byId[x.id].performer);
+  let longest = 1, run = 1, who = perf[0];
+  for (let i = 1; i < perf.length; i++) {
+    run = perf[i] === perf[i-1] ? run + 1 : 1;
+    if (run > longest) { longest = run; who = perf[i]; }
+  }
+  document.getElementById("stats").textContent =
+    `${perf.length} pieces · longest consecutive run: ${longest} (${PERFORMERS[who].label})`;
+}
+
+/* ---------- pointer-based drag & drop (works with mouse + touch) ---------- */
+let drag = null;
+
+list.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || e.target.closest("button")) return;
+  const li = e.target.closest(".item");
+  if (!li) return;
+  e.preventDefault();
+  const r = li.getBoundingClientRect();
+  const ph = document.createElement("li");
+  ph.className = "placeholder";
+  ph.style.height = r.height + "px";
+  li.after(ph);
+  Object.assign(li.style, { width: r.width + "px", left: r.left + "px", top: r.top + "px" });
+  li.classList.add("dragging");
+  drag = { li, ph, from: +li.dataset.i, dy: e.clientY - r.top };
+  li.setPointerCapture?.(e.pointerId);
+});
+
+window.addEventListener("pointermove", e => {
+  if (!drag) return;
+  drag.li.style.top = (e.clientY - drag.dy) + "px";
+  const others = [...list.querySelectorAll(".item:not(.dragging)")];
+  const before = others.find(el => {
+    const r = el.getBoundingClientRect();
+    return e.clientY < r.top + r.height / 2;
+  });
+  before ? list.insertBefore(drag.ph, before) : list.appendChild(drag.ph);
+  // autoscroll near edges
+  if (e.clientY < 60) window.scrollBy(0, -12);
+  else if (e.clientY > innerHeight - 60) window.scrollBy(0, 12);
+});
+
+function endDrag() {
+  if (!drag) return;
+  const to = [...list.children].filter(el => !el.classList.contains("dragging")).indexOf(drag.ph);
+  const [moved] = order.splice(drag.from, 1);
+  order.splice(to, 0, moved);
+  drag = null;
+  save(); render();
+  list.children[to]?.focus({ preventScroll: true });
+}
+window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointercancel", endDrag);
+
+/* ---------- keyboard reordering ---------- */
+list.addEventListener("keydown", e => {
+  const li = e.target.closest(".item");
+  if (!li || !e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+  e.preventDefault();
+  const i = +li.dataset.i, j = i + (e.key === "ArrowUp" ? -1 : 1);
+  if (j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  save(); render();
+  list.children[j].focus();
+});
+
+list.addEventListener("click", e => {
+  const b = e.target.closest("[data-remove]");
+  if (!b) return;
+  order.splice(+b.dataset.remove, 1);
+  save(); render();
+});
+
+/* ---------- actions ---------- */
+function exportJSON() {
+  let n = 0;
+  return JSON.stringify({
+    title: "A Christmas Piano Recital",
+    program: order.map(x => {
+      if (x.type === "break") return { type: "break", title: x.title };
+      const p = byId[x.id];
+      return { no: ++n, title: p.title, arranger: p.arranger, performer: PERFORMERS[p.performer].credit };
+    }),
+  }, null, 2);
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+document.getElementById("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(exportJSON()); toast("Copied to clipboard"); }
+  catch { toast("Clipboard unavailable — use Download"); }
+};
+document.getElementById("download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([exportJSON()], { type: "application/json" }));
+  a.download = "program.json"; a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById("reset").onclick = () => {
+  if (!confirm("Reset to the original order?")) return;
+  order = PIECES.map(p => ({ id: p.id })); save(); render();
+};
+document.getElementById("addBreak").onclick = () => {
+  const title = prompt("Interlude text", "Intermission");
+  if (!title) return;
+  order.push({ type: "break", id: "break-" + Date.now(), title });
+  save(); render();
+};
+
+render();
+</script>
+</body>
+</html>

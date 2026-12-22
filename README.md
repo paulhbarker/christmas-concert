@@ -1,0 +1,13 @@
+# Christmas Piano Recital — Program
+
+Program website for our private Christmas piano recital, hosted on GitHub Pages
+(reached via a printed QR code).
+
+## Tools
+
+- `tools/order.html` — drag-and-drop running-order planner with a live program preview.
+  Order is saved in your browser (localStorage). Use **Download program.json** to
+  export the final order for the program page.
+
+Open locally: `python3 -m http.server 8766` then visit http://localhost:8766/tools/order.html
+(or just open the file directly in a browser).
